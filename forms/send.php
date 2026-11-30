@@ -20,13 +20,14 @@ const ROUTES = [
   'certifications' => 'sales@terafence.us',
   'custom' => 'info@terafence.us',
   'contact'   => 'info@terafence.us',
+  'consultation' => 'info@terafence.us',
   'support:technical' => 'support@terafence.us',
   'support:sales'     => 'sales@terafence.us',
   'support:product'   => 'sales@terafence.us',
   'support:general'   => 'info@terafence.us',
 ];
 
-const TOPIC_TITLES = ['certifications' => 'Certifications and compliance', 'custom' => 'Custom build', 'pilot' => 'Plan a pilot', 'demo' => 'Request a demo', 'quote' => 'Get a quote', 'datasheet' => 'Request the datasheet', 'contact' => 'Talk to Terafence'];
+const TOPIC_TITLES = ['certifications' => 'Certifications and compliance', 'custom' => 'Custom build', 'consultation' => 'Book a consultation', 'pilot' => 'Plan a pilot', 'demo' => 'Request a demo', 'quote' => 'Get a quote', 'datasheet' => 'Request the datasheet', 'contact' => 'Talk to Terafence'];
 const SUPPORT_TYPES = ['technical' => 'Technical Support', 'sales' => 'Sales Inquiry', 'product' => 'Product Information', 'general' => 'General Inquiry'];
 const MODELS = ['tfg-121' => 'TFG-121', 'tfg-1urp' => 'TFG-1URP', 'tfg121-bf' => 'TFG121-BF', 'tfg121-bsg' => 'TFG121-BSG', 'tfg-vsecure' => 'TFG-VSecure'];
 

@@ -13,6 +13,7 @@ TF.FORM_TOPICS = {
   datasheet:  { kicker: "Datasheet",    title: "Request the datasheet",  text: "We will send the latest datasheet to your inbox.", button: "Send datasheet" },
   certifications: { kicker: "Certifications", title: "Certifications and compliance", text: "Tell us who you are and we will send the assessment and test documentation.", button: "Send request" },
   custom:     { kicker: "Custom build", title: "Custom build", text: "Tell us the protocol, workload or constraint that does not fit a standard box. Our engineers will come back to you.", button: "Send requirement" },
+  consultation: { kicker: "Consultation", title: "Book a consultation", text: "Tell us what you want to achieve. An advisor will come back to you to agree the next step.", button: "Request consultation" },
   contact:    { kicker: "Contact",      title: "Talk to Terafence",      text: "Tell us where your boundary sits and what has to cross it. We will help you choose the right device.", button: "Send" }
 };
 TF.FORM_MODELS = { "tfg-121": "TFG-121", "tfg-1urp": "TFG-1URP", "tfg121-bf": "TFG121-BF", "tfg121-bsg": "TFG121-BSG", "tfg-vsecure": "TFG-VSecure" };
