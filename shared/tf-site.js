@@ -74,20 +74,6 @@ TF.NAV = [
     ]
   },
   {
-    label: "Services", href: "/services",
-    intro: { title: "Services", text: "Advisory, cloud, workplace, network, cybersecurity and service integration for global enterprises.", link: { label: "All services", href: "/services" } },
-    cols: [
-      { title: "Services", links: [
-        { label: "Advisory & Consulting", sub: "Strategic Technology Transformation", href: "/services#advisory" },
-        { label: "Cloud Services", sub: "Enterprise Cloud Platforms at Global Scale", href: "/services#cloud" },
-        { label: "Workplace Services", sub: "Secure Digital Collaboration for Global Teams", href: "/services#workplace" },
-        { label: "Network Services", sub: "Global Enterprise Connectivity", href: "/services#network" },
-        { label: "Cybersecurity", sub: "Threat Intelligence. Identity Security. XDR.", href: "/services#cybersecurity" },
-        { label: "Service Integration", sub: "Unified IT Operations", href: "/services#integration" }
-      ]}
-    ]
-  },
-  {
     label: "Resources", href: "/resources",
     intro: { title: "Resources", text: "Datasheets, technical specifications, white papers, case studies and articles.", link: { label: "Resource library", href: "/resources" } },
     cols: [
@@ -240,7 +226,7 @@ TF.REAL_PREFIXES = ["/insights"];
 /* Pages inside sub-folders (e.g. insights/) set TF.ROOT = "../" or "../../" so the
    logo and the links above still point at the right files. Top-level pages leave it empty. */
 TF.ROOT = TF.ROOT || "";
-TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "products.html", "/resources": "resources.html", "/products/tfg-1urp": "tfg-1urp.html", "/products/tfg-121": "tfg-121.html", "/products/build-your-solution": "build-your-solution.html", "/products/custom-build": "custom-build.html", "/services": "services.html", "/platform": "platform.html", "/technology": "technology.html", "/industries/oil-gas": "industry-oil-gas.html", "/industries/energy-renewables": "industry-energy-renewables.html", "/industries/utilities": "industry-utilities.html", "/industries/lifescience-pharma": "industry-lifescience-pharma.html", "/industries/industrial-manufacturing": "industry-industrial-manufacturing.html", "/industries/defense-government": "industry-defense-government.html", "/solutions": "solutions.html", "/case-studies/railway-ot-it": "case-railway-ot-it.html", "/resources/case-studies": "case-studies.html", "/case-studies/power-plant-emissions": "case-power-plant-emissions.html", "/case-studies/water-syslog-soc": "case-water-syslog-soc.html", "/case-studies/defense-bms-segmentation": "case-defense-bms-segmentation.html", "/case-studies/engine-turbine-modbus": "case-engine-turbine-modbus.html", "/case-studies/managed-soc": "case-managed-soc.html", "/case-studies/pharma-machinery-oem": "case-pharma-machinery-oem.html", "/case-studies/water-smtp-telemetry": "case-water-smtp-telemetry.html", "/case-studies/defense-cctv-japan": "case-defense-cctv-japan.html", "/case-studies/petrochemical-gas-flare": "case-petrochemical-gas-flare.html", "/products/tfg121-bf": "tfg121-bf.html", "/products/tfg121-bsg": "tfg121-bsg.html", "/products/compare": "compare.html", "/privacy": "privacy.html", "/terms": "terms.html", "/cookie": "cookie.html", "/support": "support.html" };
+TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "products.html", "/resources": "resources.html", "/products/tfg-1urp": "tfg-1urp.html", "/products/tfg-121": "tfg-121.html", "/products/build-your-solution": "build-your-solution.html", "/products/custom-build": "custom-build.html", "/platform": "platform.html", "/technology": "technology.html", "/industries/oil-gas": "industry-oil-gas.html", "/industries/energy-renewables": "industry-energy-renewables.html", "/industries/utilities": "industry-utilities.html", "/industries/lifescience-pharma": "industry-lifescience-pharma.html", "/industries/industrial-manufacturing": "industry-industrial-manufacturing.html", "/industries/defense-government": "industry-defense-government.html", "/solutions": "solutions.html", "/case-studies/railway-ot-it": "case-railway-ot-it.html", "/resources/case-studies": "case-studies.html", "/case-studies/power-plant-emissions": "case-power-plant-emissions.html", "/case-studies/water-syslog-soc": "case-water-syslog-soc.html", "/case-studies/defense-bms-segmentation": "case-defense-bms-segmentation.html", "/case-studies/engine-turbine-modbus": "case-engine-turbine-modbus.html", "/case-studies/managed-soc": "case-managed-soc.html", "/case-studies/pharma-machinery-oem": "case-pharma-machinery-oem.html", "/case-studies/water-smtp-telemetry": "case-water-smtp-telemetry.html", "/case-studies/defense-cctv-japan": "case-defense-cctv-japan.html", "/case-studies/petrochemical-gas-flare": "case-petrochemical-gas-flare.html", "/products/tfg121-bf": "tfg121-bf.html", "/products/tfg121-bsg": "tfg121-bsg.html", "/products/compare": "compare.html", "/privacy": "privacy.html", "/terms": "terms.html", "/cookie": "cookie.html", "/support": "support.html" };
 
 /* =====================================================================
    Below this line: behaviour. No content to edit.
