@@ -75,15 +75,11 @@ TF.NAV = [
   },
   {
     label: "Services", href: "/services",
-    intro: { title: "Services", text: "Advisory, cloud, workplace, network, cybersecurity and service integration for global enterprises.", link: { label: "All services", href: "/services" } },
+    intro: { title: "Services", text: "Advisory, consulting and cybersecurity services for enterprises and critical infrastructure, across IT and OT.", link: { label: "All services", href: "/services" } },
     cols: [
       { title: "Services", links: [
-        { label: "Advisory & Consulting", sub: "Strategic Technology Transformation", href: "/services#advisory" },
-        { label: "Cloud Services", sub: "Enterprise Cloud Platforms at Global Scale", href: "/services#cloud" },
-        { label: "Workplace Services", sub: "Secure Digital Collaboration for Global Teams", href: "/services#workplace" },
-        { label: "Network Services", sub: "Global Enterprise Connectivity", href: "/services#network" },
-        { label: "Cybersecurity", sub: "Threat Intelligence. Identity Security. XDR.", href: "/services#cybersecurity" },
-        { label: "Service Integration", sub: "Unified IT Operations", href: "/services#integration" }
+        { label: "Advisory & Consulting", sub: "Zero trust, segmentation, OT/IT and AI roadmaps", href: "/services#advisory" },
+        { label: "Cybersecurity", sub: "Protect, detect and recover, across IT and OT", href: "/services#cybersecurity" }
       ]}
     ]
   },
