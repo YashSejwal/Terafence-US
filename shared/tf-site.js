@@ -193,7 +193,7 @@ TF.FOOTER = [
     "title": "Company",
     "links": [
       [
-        "About Terafence USA",
+        "About Terafence",
         "/about"
       ],
       [

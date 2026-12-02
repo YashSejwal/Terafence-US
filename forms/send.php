@@ -7,6 +7,10 @@ const CLIENT_ID = 'cb2bff35-3127-468d-82df-bf56df9be81f';
 const KEY_DIR   = '/etc/terafence-mailer/';
 const SENDER    = 'noreply@terafence.us';
 
+/* Every lead is also saved as one row in this CSV file (opens in Excel). It sits outside the website
+   folder, so it can never be downloaded from the site. The folder must be writable by the web server. */
+const LEADS_CSV = '/var/lib/terafence-forms/leads.csv';
+
 /* TEST MODE: while this is set, every form email goes to this one address only.
    Set to '' to use the real routing in ROUTES below. */
 const TEST_TO = 'aakash@pivotmkg.com';
@@ -82,6 +86,7 @@ if (($in['form'] ?? '') === 'support') {
   $route = 'support:' . $type;
   $subject = 'Website support request: ' . SUPPORT_TYPES[$type] . ' from ' . $name . ($company !== '' ? ', ' . $company : '');
   $rows = ['Category' => SUPPORT_TYPES[$type], 'Name' => $name, 'Email' => $email, 'Company' => $company ?: '-', 'Message' => $msg];
+  $lead = ['Form' => 'Support', 'Request' => SUPPORT_TYPES[$type], 'Product' => '', 'Name' => $name, 'Email' => $email, 'Company' => $company, 'Message' => $msg];
 } else {
   $topic = $s('topic', 20); $topic = isset(TOPIC_TITLES[$topic]) ? $topic : 'contact';
   $model = $s('model', 30); $model = MODELS[$model] ?? '';
@@ -90,6 +95,7 @@ if (($in['form'] ?? '') === 'support') {
   $route = $topic;
   $subject = 'Website: ' . TOPIC_TITLES[$topic] . ($model ? ' (' . $model . ')' : '') . ' from ' . $first . ', ' . $org;
   $rows = ['Request' => TOPIC_TITLES[$topic], 'Product' => $model ?: '-', 'First name' => $first, 'Work email' => $email, 'Organization' => $org];
+  $lead = ['Form' => 'Contact', 'Request' => TOPIC_TITLES[$topic], 'Product' => $model, 'Name' => $first, 'Email' => $email, 'Company' => $org, 'Message' => ''];
 }
 $rows['Sent from page'] = $page ?: '-';
 $rows['Reference'] = $ref;
@@ -126,8 +132,22 @@ function graph_token(): ?string {
   return $r['access_token'];
 }
 
+/* Append one lead to LEADS_CSV. Never stops the form: a problem here is only logged. */
+function save_lead(array $lead): void {
+  $cell = fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v; // stop Excel running formulas typed into the form
+  $fh = @fopen(LEADS_CSV, 'a');
+  if (!$fh) { error_log('tf-form: cannot open ' . LEADS_CSV); return; }
+  flock($fh, LOCK_EX);
+  if (fstat($fh)['size'] === 0) { fwrite($fh, "\xEF\xBB\xBF"); fputcsv($fh, array_keys($lead), ',', '"', ''); }
+  fputcsv($fh, array_map($cell, array_values($lead)), ',', '"', '');
+  fflush($fh); flock($fh, LOCK_UN); fclose($fh);
+}
+
+$lead = ['Date (UTC)' => gmdate('Y-m-d H:i:s'), 'Reference' => $ref] + $lead + ['Sent from page' => $page];
+
 $tok = graph_token();
-if (!$tok) out(502, ['ok' => false, 'error' => 'send']);
+$code = 0;
+if ($tok) {
 $mail = ['message' => [
   'subject' => $subject,
   'body' => ['contentType' => 'HTML', 'content' => $html],
@@ -138,6 +158,12 @@ $ch = curl_init('https://graph.microsoft.com/v1.0/users/' . rawurlencode(SENDER)
 curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
   CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $tok, 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($mail)]);
 $resp = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
-if ($code !== 202) { error_log('tf-form: sendMail ' . $code . ' ' . substr((string) $resp, 0, 300)); out(502, ['ok' => false, 'error' => 'send']); }
+if ($code !== 202) error_log('tf-form: sendMail ' . $code . ' ' . substr((string) $resp, 0, 300));
+}
+
+/* the lead is saved even when the email fails, so it is never lost */
+$lead['Email status'] = $code !== 202 ? 'Email failed' : (TEST_TO !== '' ? 'Test, sent to ' . TEST_TO : 'Emailed to ' . $to);
+save_lead($lead);
+if ($code !== 202) out(502, ['ok' => false, 'error' => 'send']);
 
 out(200, ['ok' => true, 'ref' => $ref]);
