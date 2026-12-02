@@ -13,7 +13,7 @@ TF.NAV = [
     intro: { title: "Products", text: "Five FPGA-based gateways: four one-way models and one controlled two-way gateway. Sized for the cabinet, the rack or the product it goes inside.", link: { label: "All products", href: "/products" } },
     cols: [
       { title: "One-way (unidirectional)", links: [
-        { label: "TFG-121", sub: "DIN-rail, fan-less, 32 °F to 113 °F (0 °C to 45 °C) edge isolation", href: "/products/tfg-121" },
+        { label: "TFG-121", sub: "DIN-rail, fan-less edge isolation", href: "/products/tfg-121" },
         { label: "TFG-1URP", sub: "1U rack: plant boundary and SOC ingestion", href: "/products/tfg-1urp" },
         { label: "TFG121-BF", sub: "1-10 Gbps, 10 Gbps versions confirmed per quote", href: "/products/tfg121-bf" },
         { label: "TFG-VSecure", sub: "CCTV gateway for RTSP / ONVIF video" }
