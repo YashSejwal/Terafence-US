@@ -1,10 +1,170 @@
 {
-  "headers": [
+  "cleanUrls": true,
+  "redirects": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
+      "source": "/products/tfg-1urp",
+      "destination": "/tfg-1urp",
+      "permanent": true
+    },
+    {
+      "source": "/products/tfg-121",
+      "destination": "/tfg-121",
+      "permanent": true
+    },
+    {
+      "source": "/products/build-your-solution",
+      "destination": "/build-your-solution",
+      "permanent": true
+    },
+    {
+      "source": "/products/custom-build",
+      "destination": "/custom-build",
+      "permanent": true
+    },
+    {
+      "source": "/industries/oil-gas",
+      "destination": "/industry-oil-gas",
+      "permanent": true
+    },
+    {
+      "source": "/industries/energy-renewables",
+      "destination": "/industry-energy-renewables",
+      "permanent": true
+    },
+    {
+      "source": "/industries/utilities",
+      "destination": "/industry-utilities",
+      "permanent": true
+    },
+    {
+      "source": "/industries/lifescience-pharma",
+      "destination": "/industry-lifescience-pharma",
+      "permanent": true
+    },
+    {
+      "source": "/industries/industrial-manufacturing",
+      "destination": "/industry-industrial-manufacturing",
+      "permanent": true
+    },
+    {
+      "source": "/industries/defense-government",
+      "destination": "/industry-defense-government",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/railway-ot-it",
+      "destination": "/case-railway-ot-it",
+      "permanent": true
+    },
+    {
+      "source": "/resources/case-studies",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/power-plant-emissions",
+      "destination": "/case-power-plant-emissions",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/water-syslog-soc",
+      "destination": "/case-water-syslog-soc",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/defense-bms-segmentation",
+      "destination": "/case-defense-bms-segmentation",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/engine-turbine-modbus",
+      "destination": "/case-engine-turbine-modbus",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/managed-soc",
+      "destination": "/case-managed-soc",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/pharma-machinery-oem",
+      "destination": "/case-pharma-machinery-oem",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/water-smtp-telemetry",
+      "destination": "/case-water-smtp-telemetry",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/defense-cctv-japan",
+      "destination": "/case-defense-cctv-japan",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/petrochemical-gas-flare",
+      "destination": "/case-petrochemical-gas-flare",
+      "permanent": true
+    },
+    {
+      "source": "/products/tfg121-bf",
+      "destination": "/tfg121-bf",
+      "permanent": true
+    },
+    {
+      "source": "/products/tfg121-bsg",
+      "destination": "/tfg121-bsg",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/news",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/news/:slug*",
+      "destination": "/insights/",
+      "permanent": true
+    },
+    {
+      "source": "/features",
+      "destination": "/technology",
+      "permanent": true
+    },
+    {
+      "source": "/download",
+      "destination": "/resources",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/support",
+      "permanent": true
+    },
+    {
+      "source": "/contact/:slug*",
+      "destination": "/support",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/services/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/products/compare",
+      "destination": "/products",
+      "permanent": true
     }
   ]
 }

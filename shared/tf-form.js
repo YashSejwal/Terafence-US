@@ -18,9 +18,16 @@ TF.FORM_TOPICS = {
 };
 TF.FORM_MODELS = { "tfg-121": "TFG-121", "tfg-1urp": "TFG-1URP", "tfg121-bf": "TFG121-BF", "tfg121-bsg": "TFG121-BSG", "tfg-vsecure": "TFG-VSecure" };
 
-/* Where submissions go: forms/send.php on the same server, found relative to this script
-   so it works from sub-folders too. Set to null for demo mode (shows the thank-you, sends nothing). */
-TF.FORM_ENDPOINT = (function () { try { return new URL("../forms/send.php", document.currentScript.src).href; } catch (e) { return null; } })();
+/* Where submissions go. On the live site (Vercel: terafence.us or a vercel.app preview) the Node function
+   /api/send sends the email. Anywhere else (the PHP test server) it is forms/send.php, found relative to this
+   script so it works from sub-folders too. Set to null for demo mode (shows the thank-you, sends nothing). */
+TF.FORM_ENDPOINT = (function () {
+  try {
+    const h = location.hostname;
+    if (/(^|\.)terafence\.us$/.test(h) || /\.vercel\.app$/.test(h)) return location.origin + "/api/send";
+    return new URL("../forms/send.php", document.currentScript.src).href;
+  } catch (e) { return null; }
+})();
 TF.FORM_ERROR = 'Sorry, your request did not go through. Please try again, or email info@terafence.us.';
 
 /* Shared sender used by the popup and the Support page form. Resolves with the server's reply or rejects. */
