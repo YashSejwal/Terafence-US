@@ -11,19 +11,19 @@ const SENDER    = 'noreply@terafence.us';
    Set to '' to use the real routing in ROUTES below. */
 const TEST_TO = 'aakash@pivotmkg.com';
 
-/* Who receives what (used when TEST_TO is ''). */
+/* Who receives what (used when TEST_TO is ''). All form emails go to info@terafence.us (Atul Kumar, 20 Nov 2026). */
 const ROUTES = [
-  'pilot'     => 'sales@terafence.us',
-  'demo'      => 'sales@terafence.us',
-  'quote'     => 'sales@terafence.us',
-  'datasheet' => 'sales@terafence.us',
-  'certifications' => 'sales@terafence.us',
+  'pilot'     => 'info@terafence.us',
+  'demo'      => 'info@terafence.us',
+  'quote'     => 'info@terafence.us',
+  'datasheet' => 'info@terafence.us',
+  'certifications' => 'info@terafence.us',
   'custom' => 'info@terafence.us',
   'contact'   => 'info@terafence.us',
   'consultation' => 'info@terafence.us',
-  'support:technical' => 'support@terafence.us',
-  'support:sales'     => 'sales@terafence.us',
-  'support:product'   => 'sales@terafence.us',
+  'support:technical' => 'info@terafence.us',
+  'support:sales'     => 'info@terafence.us',
+  'support:product'   => 'info@terafence.us',
   'support:general'   => 'info@terafence.us',
 ];
 
