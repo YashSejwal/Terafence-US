@@ -147,11 +147,11 @@ TF.FOOTER = [
     "title": "Industries",
     "links": [
       [
-        "Energy & Renewables",
+        "Energy and Renewables",
         "/industries/energy-renewables"
       ],
       [
-        "Oil & Gas",
+        "Oil and Gas",
         "/industries/oil-gas"
       ],
       [
@@ -159,16 +159,20 @@ TF.FOOTER = [
         "/industries/utilities"
       ],
       [
-        "Defense & Government",
+        "Defense and Government",
         "/industries/defense-government"
       ],
       [
-        "Life Sciences & Pharmaceuticals",
+        "Lifescience & Pharmaceuticals",
         "/industries/lifescience-pharma"
       ],
       [
         "Industrial Manufacturing",
         "/industries/industrial-manufacturing"
+      ],
+      [
+        "Transportation",
+        "/case-studies/railway-ot-it"
       ]
     ]
   },
