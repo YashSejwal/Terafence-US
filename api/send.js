@@ -149,8 +149,10 @@ module.exports = async function handler(req, res) {
 
   /* the lead is saved even when the email fails, so it is never lost */
   fullLead["Email status"] = !sent ? "Email failed" : (testTo ? "Test, sent to " + testTo : "Emailed to " + to);
-  if (await saveLead(fullLead)) waitUntil(rebuildCsv()); // the CSV is updated after the visitor already has an answer
+  const saved = await saveLead(fullLead);
+  if (saved) waitUntil(rebuildCsv()); // the CSV is updated after the visitor already has an answer
 
-  if (!sent) return out(res, 502, { ok: false, error: "send" });
+  /* the visitor only sees an error when the lead was neither emailed nor saved */
+  if (!sent && !saved) return out(res, 502, { ok: false, error: "send" });
   return out(res, 200, { ok: true, ref: reference });
 };
