@@ -16,7 +16,7 @@ TF.NAV = [
         { label: "TFG-121", sub: "DIN-rail, fan-less edge isolation", href: "/products/tfg-121" },
         { label: "TFG-1URP", sub: "1U rack: plant boundary and SOC ingestion", href: "/products/tfg-1urp" },
         { label: "TFG121-BF", sub: "1-10 Gbps, 10 Gbps versions confirmed per quote", href: "/products/tfg121-bf" },
-        { label: "TFG-VSecure", sub: "CCTV gateway for RTSP / ONVIF video" }
+        { label: "TFG-VSecure", sub: "CCTV gateway for RTSP / ONVIF video", href: "/contact?topic=datasheet&model=tfg-vsecure" }
       ]},
       { title: "Controlled two-way", links: [
         { label: "TFG121-BSG", sub: "Controlled two-way gateway, not a diode", href: "/products/tfg121-bsg" }
@@ -149,7 +149,7 @@ TF.FOOTER = [
       ],
       [
         "TFG-VSecure",
-        ""
+        "/contact?topic=datasheet&model=tfg-vsecure"
       ]
     ]
   },

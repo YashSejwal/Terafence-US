@@ -382,7 +382,9 @@ a.cx-card.cx-card--img:hover { transform: none; box-shadow: 0 22px 44px rgba(10,
 .sx-sector__go { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-family: var(--tf-font-head); font-size: 14px; font-weight: 600; color: var(--tf-indigo); }
 .sx-sector__go svg { width: 16px; height: 16px; transition: transform .2s; }
 .sx-sector:hover .sx-sector__go svg { transform: translateX(3px); }
+@media (min-width: 1081px) { .sx-sector:last-child:nth-child(3n+1) { grid-column: 2; } }
 @media (max-width: 1080px) { .sx-sectors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 641px) and (max-width: 1080px) { .sx-sector:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); } }
 @media (max-width: 640px) { .sx-sectors { grid-template-columns: 1fr; } }
 
 /* Source PowerPoint visuals in case-study solution sections. */
