@@ -5,12 +5,11 @@
    ===================================================================== */
 window.TF = window.TF || {};
 
-/* ---------- Analytics settings ----------
-   GA4 is not connected yet. Set TF.GA4_ID to the Measurement ID (G-XXXXXXX)
-   supplied by Terafence and the tag loads automatically. Until then every
-   event below is still pushed to window.dataLayer, so it can be checked in
-   the browser console or picked up by Google Tag Manager. */
-TF.GA4_ID = TF.GA4_ID || null;
+/* ---------- Analytics ----------
+   The GA4 Measurement ID is set in shared/tf-site.js (TF.GA4_ID). GA4 loads
+   from there, and only after the visitor accepts Analytics in the cookie
+   banner. Every event below is pushed to window.dataLayer either way; GA4
+   only sends it on once it is loaded. */
 
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,10 +18,6 @@ TF.GA4_ID = TF.GA4_ID || null;
   window.dataLayer = window.dataLayer || [];
   function track(event, params) { window.dataLayer.push(Object.assign({ event }, params || {})); }
   TF.track = track;
-  if (TF.GA4_ID) {
-    const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(TF.GA4_ID); document.head.appendChild(s);
-    window.gtag = function () { window.dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", TF.GA4_ID);
-  }
 
   /* clean address (/insights/x/) -> file in this prototype (insights/x/index.html) */
   function fileHref(path) {
