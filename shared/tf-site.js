@@ -213,6 +213,18 @@ TF.FOOTER = [
 ];
 TF.LEGAL = [["Privacy policy", "/privacy"], ["Terms of use", "/terms"], ["Cookie policy", "/cookie"]];
 
+/* ---------- Google Analytics + cookie banner ----------
+   GA4 is not connected yet. Put the Measurement ID (G-XXXXXXX) here and it loads on every
+   page, but only for visitors who accept Analytics in the cookie banner. */
+TF.GA4_ID = TF.GA4_ID || null;
+/* Cookie banner wording. The banner itself is the free Silktide Consent Manager
+   (shared/silktide-consent-manager.js, MIT licence), restyled in shared/tf-consent.css. */
+TF.COOKIES = {
+  prompt: "We use essential cookies to run this site. With your permission we also use analytics cookies to see how visitors use it, so we can improve it.",
+  essential: "Needed for the site to work, for example to remember your cookie choice. These are always on.",
+  analytics: "Help us understand how visitors find and use the site, for example with Google Analytics. No data is collected until you accept."
+};
+
 /* ---------- 4. Settings ---------- */
 /* Pages not built yet: clicking shows a short notice instead of a 404.
    Set to false once the real pages exist on the server. */
@@ -236,6 +248,7 @@ TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "produ
    Below this line: behaviour. No content to edit.
    ===================================================================== */
 (function () {
+  const SHARED = document.currentScript ? document.currentScript.src.replace(/tf-site\.js(\?.*)?$/, "") : TF.ROOT + "shared/";
   // Phone and tablet layer: every page links shared/tf-mobile.css in its <head>. Pages made by a
   // generator (insights/) can lose that line when they are rebuilt, so add it here if it is missing.
   if (!document.querySelector('link[href$="tf-mobile.css"]') && document.currentScript) {
@@ -506,10 +519,37 @@ TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "produ
     requestAnimationFrame(frame);
   };
 
+  /* Cookie banner: asks once, remembers the choice in the browser, then shows a small cookie
+     button in the corner so the choice can be changed. Google Analytics only loads after a
+     visitor accepts Analytics. If they later turn it off, the page reloads without it. */
+  function cookieBanner() {
+    if (window.silktideConsentManager || window.TF_NO_COOKIE_BANNER) return;
+    ["silktide-consent-manager.css", "tf-consent.css"].forEach(f => {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = SHARED + f; document.head.appendChild(l);
+    });
+    const policy = TF.PLACEHOLDER_LINKS ? TF.ROOT + "cookie.html" : "/cookie";
+    const ga = TF.GA4_ID ? [{ url: "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(TF.GA4_ID), load: "async" }] : [];
+    const s = document.createElement("script"); s.src = SHARED + "silktide-consent-manager.js";
+    s.onload = () => window.silktideConsentManager && window.silktideConsentManager.init({
+      prompt: { position: "bottomLeft" },
+      icon: { position: "bottomLeft" },
+      text: {
+        prompt: { description: `<p>${TF.COOKIES.prompt} <a href="${policy}">Cookie Policy</a></p>`, acceptAllButtonText: "Accept all", acceptAllButtonAccessibleLabel: "Accept all cookies", rejectNonEssentialButtonText: "Reject non-essential", rejectNonEssentialButtonAccessibleLabel: "Reject all non-essential cookies", preferencesButtonText: "Preferences", preferencesButtonAccessibleLabel: "Choose which cookies to allow" },
+        preferences: { title: "Your cookie preferences", description: `<p>Choose which cookies we may use. You can change this at any time with the cookie button in the corner of the page. <a href="${policy}">Cookie Policy</a></p>`, saveButtonText: "Save and close", saveButtonAccessibleLabel: "Save your cookie preferences" }
+      },
+      consentTypes: [
+        { id: "essential", label: "Essential", description: TF.COOKIES.essential, required: true },
+        { id: "analytics", label: "Analytics", description: TF.COOKIES.analytics, defaultValue: false, gtag: "analytics_storage", scripts: ga,
+          onAccept: () => { if (!TF.GA4_ID || TF._ga4) return; TF._ga4 = true; window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", TF.GA4_ID); } }
+      ]
+    });
+    document.body.appendChild(s);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const h = document.querySelector("[data-tf-header]"); if (h) renderHeader(h);
     const f = document.querySelector("[data-tf-footer]"); if (f) renderFooter(f);
-    placeholderLinks(); reveal();
+    placeholderLinks(); reveal(); cookieBanner();
     document.querySelectorAll("[data-arrow]").forEach(a => a.insertAdjacentHTML("beforeend", " " + ARROW));
   });
 })();

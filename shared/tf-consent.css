@@ -1,0 +1,23 @@
+/* Cookie banner (Silktide Consent Manager) in the Terafence look.
+   Loaded by shared/tf-site.js after silktide-consent-manager.css. */
+#stcm-wrapper {
+  --fontFamily: "Inter", system-ui, sans-serif;
+  --primaryColor: #E8EBF7;
+  --backgroundColor: #080D2E;
+  --textColor: #E8EBF7;
+  --iconColor: #FFFFFF;
+  --iconBackgroundColor: #293A92;
+  --boxShadow: 0 10px 40px rgba(2, 3, 12, .45);
+  z-index: 250; /* above the header (100) and notices (200), below the form (300) and video (320) windows */
+}
+#stcm-wrapper #stcm-banner, #stcm-wrapper #stcm-modal { border: 1px solid rgba(124, 139, 230, .18); border-radius: 4px; }
+#stcm-wrapper #stcm-banner p, #stcm-wrapper #stcm-modal p { font-size: 14px; line-height: 1.55; }
+#stcm-wrapper #stcm-banner a:not(.stcm-button), #stcm-wrapper #stcm-modal p a { color: #7C8BE6; text-decoration: underline; }
+#stcm-wrapper #stcm-modal h1 { font-family: "Montserrat", system-ui, sans-serif; }
+/* Buttons follow the site rule: solid indigo, outline on dark, both turn white with indigo text on hover */
+#stcm-wrapper .stcm-button { font-family: "Montserrat", system-ui, sans-serif; font-weight: 600; font-size: 14px; border-radius: 4px; border: 1px solid #293A92; background: #293A92; color: #fff; }
+#stcm-wrapper .stcm-button-secondary { background: transparent; border-color: rgba(232, 235, 247, .35); color: #E8EBF7; }
+#stcm-wrapper .stcm-button:hover, #stcm-wrapper .stcm-button-primary:hover, #stcm-wrapper .stcm-button-secondary:hover { background: #fff; border-color: #fff; color: #293A92; }
+#stcm-wrapper .stcm-button:focus-visible, #stcm-wrapper a:focus-visible { outline: 2px solid #7C8BE6; outline-offset: 2px; }
+/* Hide the Silktide logo and "get this for free" link on a client site (MIT licence allows it) */
+#stcm-wrapper #stcm-banner a.stcm-logo, #stcm-wrapper #stcm-modal a.stcm-credit-link { display: none; }
