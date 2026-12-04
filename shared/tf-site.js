@@ -223,9 +223,11 @@ TF.FOOTER = [
 ];
 TF.LEGAL = [["Privacy policy", "/privacy"], ["Terms of use", "/terms"], ["Cookie policy", "/cookie"]];
 
-/* ---------- Google Analytics + cookie banner ----------
-   GA4 is not connected yet. Put the Measurement ID (G-XXXXXXX) here and it loads on every
-   page, but only for visitors who accept Analytics in the cookie banner. */
+/* ---------- Google Tag Manager / Analytics + cookie banner ----------
+   Both load on every page, but only for visitors who accept Analytics in the cookie banner.
+   GA4 is set up inside the Tag Manager container, so TF.GA4_ID stays empty unless GA4
+   should also be loaded directly (G-XXXXXXX). */
+TF.GTM_ID = TF.GTM_ID || "GTM-NJLGKMJ4";
 TF.GA4_ID = TF.GA4_ID || null;
 /* Cookie banner wording. The banner itself is the free Silktide Consent Manager
    (shared/silktide-consent-manager.js, MIT licence), restyled in shared/tf-consent.css. */
@@ -538,7 +540,10 @@ TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "produ
       const l = document.createElement("link"); l.rel = "stylesheet"; l.href = SHARED + f; document.head.appendChild(l);
     });
     const policy = TF.PLACEHOLDER_LINKS ? TF.ROOT + "cookie.html" : "/cookie";
-    const ga = TF.GA4_ID ? [{ url: "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(TF.GA4_ID), load: "async" }] : [];
+    const G = "https://www.googletagmanager.com/";
+    const tags = [];
+    if (TF.GTM_ID) tags.push({ url: G + "gtm.js?id=" + encodeURIComponent(TF.GTM_ID), load: "async" });
+    if (TF.GA4_ID) tags.push({ url: G + "gtag/js?id=" + encodeURIComponent(TF.GA4_ID), load: "async" });
     const s = document.createElement("script"); s.src = SHARED + "silktide-consent-manager.js";
     s.onload = () => window.silktideConsentManager && window.silktideConsentManager.init({
       prompt: { position: "bottomLeft" },
@@ -549,8 +554,15 @@ TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "produ
       },
       consentTypes: [
         { id: "essential", label: "Essential", description: TF.COOKIES.essential, required: true },
-        { id: "analytics", label: "Analytics", description: TF.COOKIES.analytics, defaultValue: false, gtag: "analytics_storage", scripts: ga,
-          onAccept: () => { if (!TF.GA4_ID || TF._ga4) return; TF._ga4 = true; window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", TF.GA4_ID); } }
+        { id: "analytics", label: "Analytics", description: TF.COOKIES.analytics, defaultValue: false, gtag: "analytics_storage", scripts: tags,
+          onAccept: () => {
+            if (TF._tags) return; TF._tags = true;
+            window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            /* the visitor accepted Analytics only: analytics allowed, advertising stays off */
+            gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+            if (TF.GTM_ID) window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+            if (TF.GA4_ID) { gtag("js", new Date()); gtag("config", TF.GA4_ID); }
+          } }
       ]
     });
     document.body.appendChild(s);
