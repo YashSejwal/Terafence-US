@@ -21,3 +21,10 @@
 #stcm-wrapper .stcm-button:focus-visible, #stcm-wrapper a:focus-visible { outline: 2px solid #7C8BE6; outline-offset: 2px; }
 /* Hide the Silktide logo and "get this for free" link on a client site (MIT licence allows it) */
 #stcm-wrapper #stcm-banner a.stcm-logo, #stcm-wrapper #stcm-modal a.stcm-credit-link { display: none; }
+/* Small, quiet cookie button (bottom left) to reopen the choices after a visitor has decided.
+   The cookie shape is Silktide's generic icon, not a Terafence mark. */
+#stcm-icon { width: 36px; height: 36px; left: 14px; bottom: 14px; background: rgba(8, 13, 46, .72); border: 1px solid rgba(124, 139, 230, .28); box-shadow: 0 4px 14px rgba(2, 3, 12, .3); transition: background .2s; }
+#stcm-icon svg { width: 18px; height: 18px; fill: rgba(201, 208, 242, .75); transition: fill .2s; }
+#stcm-icon:hover, #stcm-icon:focus-visible { background: #293A92; }
+#stcm-icon:hover svg, #stcm-icon:focus-visible svg { fill: #fff; }
+@media (max-width: 600px) { #stcm-icon { width: 32px; height: 32px; left: 10px; bottom: 10px; } #stcm-icon svg { width: 16px; height: 16px; } }
