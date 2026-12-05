@@ -292,7 +292,7 @@ TF.REAL_PAGES = { "/about": "about.html", "/": "index.html", "/products": "produ
     const mob = document.createElement("div");
     mob.className = "tf-mobile"; mob.setAttribute("aria-label", "Menu");
     mob.innerHTML = `<div class="tf-mobile__top"><img src="${TF.ROOT + TF.LOGO_DARK_BG}" alt="Terafence" width="400" height="106" decoding="async"><button class="tf-mobile__close" aria-label="Close menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
-      ${TF.NAV.map(m => `<details><summary>${m.label}</summary><div class="tf-mobile__group"><a href="${m.intro.link.href}"><strong>${m.intro.link.label}</strong></a>${m.cols.map(c => `<h4>${c.title}</h4>${c.links.map(l => `<a${l.href ? ` href="${l.href}"` : ""}>${l.label}</a>`).join("")}`).join("")}</div></details>`).join("")}
+      ${TF.NAV.map(m => `<details><summary>${m.label}</summary><div class="tf-mobile__group"><a href="${m.intro.link.href}"><strong>${m.intro.link.label}</strong></a>${m.cols.map(c => { const ls = c.links.filter(l => l.href !== m.intro.link.href); return ls.length ? `<h4>${c.title}</h4>${ls.map(l => `<a${l.href ? ` href="${l.href}"` : ""}>${l.label}</a>`).join("")}` : ""; }).join("")}</div></details>`).join("")}
       <div class="tf-mobile__cta"><a class="tf-btn tf-btn--primary" href="${TF.CTA.primary.href}">${TF.CTA.primary.label}</a><a class="tf-btn tf-btn--ghost" href="${TF.CTA.secondary.href}">${TF.CTA.secondary.label}</a></div>
       <div class="tf-mobile__util">${util}</div>`;
     document.body.appendChild(mob);
