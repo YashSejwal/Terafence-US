@@ -225,10 +225,10 @@ TF.LEGAL = [["Privacy policy", "/privacy"], ["Terms of use", "/terms"], ["Cookie
 
 /* ---------- Google Tag Manager / Analytics + cookie banner ----------
    Both load on every page, but only for visitors who accept Analytics in the cookie banner.
-   GA4 is set up inside the Tag Manager container, so TF.GA4_ID stays empty unless GA4
-   should also be loaded directly (G-XXXXXXX). */
+   GA4 (G-2BLT0JZRG3, from Robin 7 Dec 2026) loads directly with gtag.js. Do not also add a
+   GA4 tag with this ID inside the Tag Manager container, or every page view counts twice. */
 TF.GTM_ID = TF.GTM_ID || "GTM-NJLGKMJ4";
-TF.GA4_ID = TF.GA4_ID || null;
+TF.GA4_ID = TF.GA4_ID || "G-2BLT0JZRG3";
 /* Cookie banner wording. The banner itself is the free Silktide Consent Manager
    (shared/silktide-consent-manager.js, MIT licence), restyled in shared/tf-consent.css. */
 TF.COOKIES = {
