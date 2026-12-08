@@ -7,13 +7,18 @@ const CLIENT_ID = 'cb2bff35-3127-468d-82df-bf56df9be81f';
 const KEY_DIR   = '/etc/terafence-mailer/';
 const SENDER    = 'noreply@terafence.us';
 
+/* Backup receiver for the live site. relay.php sets TF_RELAY before loading this file: the live site's
+   form function (api/send.js on Vercel) passes a lead here while Vercel has no mail settings. Leads that
+   come in this way go to the real addresses and to their own lead file. */
+if (!defined('TF_RELAY')) define('TF_RELAY', false);
+
 /* Every lead is also saved as one row in this CSV file (opens in Excel). It sits outside the website
    folder, so it can never be downloaded from the site. The folder must be writable by the web server. */
-const LEADS_CSV = '/var/lib/terafence-forms/leads.csv';
+const LEADS_CSV = TF_RELAY ? '/var/lib/terafence-forms/terafence-website-leads.csv' : '/var/lib/terafence-forms/test-leads.csv';
 
 /* TEST MODE: while this is set, every form email goes to this one address only.
-   Set to '' to use the real routing in ROUTES below. */
-const TEST_TO = 'aakash@pivotmkg.com';
+   Set to '' to use the real routing in ROUTES below. Live-site leads (TF_RELAY) never use test mode. */
+const TEST_TO = TF_RELAY ? '' : 'aakash@pivotmkg.com';
 
 /* Who receives what (used when TEST_TO is ''). All form emails go to info@terafence.us (Atul Kumar, 20 Nov 2026). */
 const ROUTES = [
@@ -35,7 +40,7 @@ const TOPIC_TITLES = ['certifications' => 'Certifications and compliance', 'cust
 const SUPPORT_TYPES = ['technical' => 'Technical Support', 'sales' => 'Sales Inquiry', 'product' => 'Product Information', 'general' => 'General Inquiry'];
 const MODELS = ['tfg-121' => 'TFG-121', 'tfg-1urp' => 'TFG-1URP', 'tfg121-bf' => 'TFG121-BF', 'tfg121-bsg' => 'TFG121-BSG', 'tfg-vsecure' => 'TFG-VSecure'];
 
-const RATE_MAX = 5;      // submissions
+const RATE_MAX = TF_RELAY ? 30 : 5; // submissions (relay: all live-site leads together, Vercel already limits each visitor)
 const RATE_WINDOW = 600; // per 10 minutes per IP
 const MIN_FILL_MS = 2500;
 
@@ -47,10 +52,15 @@ function out(int $code, array $body): void { http_response_code($code); echo jso
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['ok' => false, 'error' => 'method']);
 
-/* same-site only */
-$host = strtolower($_SERVER['HTTP_HOST'] ?? '');
-$from = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
-if ($from === '' || strtolower((string) parse_url($from, PHP_URL_HOST)) !== preg_replace('/:\d+$/', '', $host)) out(403, ['ok' => false, 'error' => 'origin']);
+/* same-site only. The relay is called server to server by the live site's form function, which has
+   already checked the visitor's origin. */
+if (TF_RELAY) {
+  if (strtolower($_SERVER['HTTP_X_TF_RELAY'] ?? '') !== 'www.terafence.us') out(403, ['ok' => false, 'error' => 'origin']);
+} else {
+  $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+  $from = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
+  if ($from === '' || strtolower((string) parse_url($from, PHP_URL_HOST)) !== preg_replace('/:\d+$/', '', $host)) out(403, ['ok' => false, 'error' => 'origin']);
+}
 
 $raw = file_get_contents('php://input', false, null, 0, 20000);
 $in = json_decode($raw ?: '', true);
@@ -67,7 +77,7 @@ $s = function (string $k, int $max = 200) use ($in): string {
 if ($s('website') !== '' || (int) ($in['elapsed'] ?? 0) < MIN_FILL_MS) out(200, ['ok' => true, 'ref' => 'TF-' . random_int(100000, 999999)]);
 
 /* rate limit per IP */
-$ip = $_SERVER['REMOTE_ADDR'] ?? '0';
+$ip = TF_RELAY ? 'relay' : ($_SERVER['REMOTE_ADDR'] ?? '0');
 $rf = sys_get_temp_dir() . '/tf-form-rate-' . hash('sha256', $ip);
 $now = time();
 $hits = array_values(array_filter(json_decode(@file_get_contents($rf) ?: '[]', true) ?: [], fn($t) => $t > $now - RATE_WINDOW));
@@ -77,7 +87,7 @@ $hits[] = $now; @file_put_contents($rf, json_encode($hits), LOCK_EX);
 $email = $s('email', 254);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) out(422, ['ok' => false, 'error' => 'email']);
 
-$ref = 'TF-' . random_int(100000, 999999);
+$ref = (TF_RELAY && is_string($in['ref'] ?? null) && preg_match('/^TF-\d{6}$/', $in['ref'])) ? $in['ref'] : 'TF-' . random_int(100000, 999999); // relay keeps the reference the visitor was shown
 $page = $s('page', 300);
 
 if (($in['form'] ?? '') === 'support') {
@@ -133,14 +143,15 @@ function graph_token(): ?string {
 }
 
 /* Append one lead to LEADS_CSV. Never stops the form: a problem here is only logged. */
-function save_lead(array $lead): void {
+function save_lead(array $lead): bool {
   $cell = fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v; // stop Excel running formulas typed into the form
   $fh = @fopen(LEADS_CSV, 'a');
-  if (!$fh) { error_log('tf-form: cannot open ' . LEADS_CSV); return; }
+  if (!$fh) { error_log('tf-form: cannot open ' . LEADS_CSV); return false; }
   flock($fh, LOCK_EX);
   if (fstat($fh)['size'] === 0) { fwrite($fh, "\xEF\xBB\xBF"); fputcsv($fh, array_keys($lead), ',', '"', ''); }
   fputcsv($fh, array_map($cell, array_values($lead)), ',', '"', '');
   fflush($fh); flock($fh, LOCK_UN); fclose($fh);
+  return true;
 }
 
 $lead = ['Date (UTC)' => gmdate('Y-m-d H:i:s'), 'Reference' => $ref] + $lead + ['Sent from page' => $page];
@@ -163,7 +174,8 @@ if ($code !== 202) error_log('tf-form: sendMail ' . $code . ' ' . substr((string
 
 /* the lead is saved even when the email fails, so it is never lost */
 $lead['Email status'] = $code !== 202 ? 'Email failed' : (TEST_TO !== '' ? 'Test, sent to ' . TEST_TO : 'Emailed to ' . $to);
-save_lead($lead);
-if ($code !== 202) out(502, ['ok' => false, 'error' => 'send']);
+$saved = save_lead($lead);
+/* the visitor only sees an error when the lead was neither emailed nor saved */
+if ($code !== 202 && !$saved) out(502, ['ok' => false, 'error' => 'send']);
 
-out(200, ['ok' => true, 'ref' => $ref]);
+out(200, ['ok' => true, 'ref' => $ref, 'emailed' => $code === 202]);
