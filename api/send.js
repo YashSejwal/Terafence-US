@@ -7,7 +7,9 @@
      TF_MAILER_CERT  the matching certificate (PEM). Required.
      TF_TEST_TO      optional. When set, every form email goes only to this address, marked [TEST].
    A PEM pasted as one line with \n in place of line breaks also works.
-   Every lead is also saved privately in the project's Blob store as a CSV (see _leads.js). */
+   Every lead is also saved privately in the project's Blob store as a CSV (see _leads.js).
+   Backup: when this function cannot send the email itself (no mail settings yet), it passes the
+   lead to forms/relay.php on the Pivot server, which emails info@ and saves the lead there. */
 
 const crypto = require("crypto");
 const { waitUntil } = require("@vercel/functions");
@@ -19,6 +21,9 @@ const SENDER = "noreply@terafence.us";
 
 /* Every form email goes to info@terafence.us (Atul Kumar, 20 Nov 2026). */
 const ROUTE_TO = "info@terafence.us";
+
+/* Backup receiver on the Pivot server (KVM). It holds the mailer certificate and keeps the lead file. */
+const RELAY_URL = "https://app.pivotmkg.com/terafence-us-optionb/forms/relay.php";
 
 const TOPIC_TITLES = { certifications: "Certifications and compliance", custom: "Custom build", consultation: "Book a consultation", pilot: "Plan a pilot", demo: "Request a demo", quote: "Get a quote", datasheet: "Request the datasheet", contact: "Talk to Terafence" };
 const SUPPORT_TYPES = { technical: "Technical Support", sales: "Sales Inquiry", product: "Product Information", general: "General Inquiry" };
@@ -40,6 +45,20 @@ function out(res, code, body) {
 }
 
 const ref = () => "TF-" + crypto.randomInt(100000, 1000000);
+
+/* Pass the visitor's form to the backup receiver. Returns null when it did not take the lead. */
+async function relay(input, reference) {
+  try {
+    const r = await fetch(RELAY_URL, {
+      method: "POST", headers: { "Content-Type": "application/json", "X-TF-Relay": "www.terafence.us" },
+      body: JSON.stringify({ ...input, ref: reference }), signal: AbortSignal.timeout(20000)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 200 && j.ok) return { emailed: Boolean(j.emailed) };
+    console.error("tf-form: relay " + r.status + " " + (j.error || ""));
+  } catch (e) { console.error("tf-form: relay " + (e && e.message)); }
+  return null;
+}
 const pem = v => String(v || "").replace(/\\n/g, "\n").trim();
 const b64u = buf => Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const esc = v => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -147,12 +166,17 @@ module.exports = async function handler(req, res) {
     if (!sent) console.error("tf-form: sendMail " + (r ? r.status + " " + (await r.text().catch(() => "")).slice(0, 300) : "network error"));
   }
 
+  /* no mail settings here (or the send failed): the backup receiver emails info@ and keeps the lead */
+  let relayed = null;
+  if (!sent) relayed = await relay(input, reference);
+
   /* the lead is saved even when the email fails, so it is never lost */
-  fullLead["Email status"] = !sent ? "Email failed" : (testTo ? "Test, sent to " + testTo : "Emailed to " + to);
+  fullLead["Email status"] = relayed ? (relayed.emailed ? "Emailed to " + ROUTE_TO + " by the backup server" : "Saved on the backup server, email failed")
+    : !sent ? "Email failed" : (testTo ? "Test, sent to " + testTo : "Emailed to " + to);
   const saved = await saveLead(fullLead);
   if (saved) waitUntil(rebuildCsv()); // the CSV is updated after the visitor already has an answer
 
   /* the visitor only sees an error when the lead was neither emailed nor saved */
-  if (!sent && !saved) return out(res, 502, { ok: false, error: "send" });
+  if (!sent && !relayed && !saved) return out(res, 502, { ok: false, error: "send" });
   return out(res, 200, { ok: true, ref: reference });
 };
